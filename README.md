@@ -17,4 +17,4 @@ npm run dev
 
 ## Side Note:
 
-Make sure your browser has WebGL turned on!Happy Snowing! ⛄︎
+Make sure your browser has WebGL turned on! Happy Snowing! ⛄︎
