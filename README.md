@@ -1,6 +1,6 @@
 # Sheen
 
-*ش* is Kashmiri for snow. A quiet walk for two through an old Kashmiri lane,in a snowy winter.
+*Sheen* is Kashmiri for snow. A quiet walk for two through an old Kashmiri lane,in a snowy winter.
 
 ## Run it
 ```
