@@ -1,0 +1,100 @@
+* { box-sizing: border-box }
+html, body { height: 100%; margin: 0; overflow: hidden }
+body { background: #e6e3da; color: #4f4a52; font: 400 18px/1.4 Kalam, "Segoe Print", cursive; -webkit-text-size-adjust: 100% }
+#stage { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; opacity: 0; transition: opacity 1.4s }
+.ready #stage { opacity: 1 }
+#sorry { position: fixed; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center }
+[hidden] { display: none !important }
+
+/* The page of controls laid over the picture. Colours arrive as variables from ui.ts. */
+#ui { position: fixed; inset: 0; pointer-events: none; color: var(--ink); --edge: max(12px, env(safe-area-inset-top)) }
+#ui h1, #ui h2, #ui p { margin: 0; font-weight: 400 }
+#ui button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent }
+#ui :focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; border-radius: 9px 12px 8px 11px }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+.paper { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: -1 }
+.paper path { transition: fill 1.6s }
+.paper .fibre { fill: var(--fibre) }
+.paper .sheet { fill: var(--sheet) }
+.paper .wash { fill: var(--wash) }
+.paper .line { fill: none; stroke: var(--soft-ink); stroke-width: 1.3; stroke-linejoin: round }
+[data-sky=night] .fibre { fill: var(--fibre-night) }
+[data-sky=night] .sheet { fill: var(--sheet-night) }
+
+.plain { position: relative; isolation: isolate; min-height: 48px; padding: 6px 22px 2px !important; font-size: 20px !important; white-space: nowrap }
+.plain:hover .wash { fill: var(--wash-over) }
+
+/* opening */
+.opening { position: absolute; inset: calc(var(--edge) + 60px) 12px auto; display: grid; justify-items: center; transition: opacity .9s }
+#ui:not([data-phase=opening]) .opening { opacity: 0 }
+.opening .sheet { position: relative; isolation: isolate; pointer-events: auto; display: grid; grid: "title people" 1fr "go people" auto / auto auto; column-gap: 46px; padding: 22px 34px 20px 40px }
+.opening[inert] .sheet { pointer-events: none }
+.title { grid-area: title }
+.title h1 { font-size: 58px; line-height: 1.12 }
+.title p { font-size: 19px; color: var(--soft-ink) }
+.people { grid-area: people; display: flex; gap: 34px }
+.go { grid-area: go; justify-self: start; margin-bottom: 4px }
+.person h2 { font-size: 20px; line-height: 30px; padding-left: 2px }
+.row { display: flex; align-items: center }
+.part { width: 52px; font-size: 17px; color: var(--soft-ink); padding-top: 4px }
+.pick { position: relative; width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent }
+.pick input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer }
+.pick:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 9px 12px 8px 11px }
+.dab { width: 32px; height: 32px; pointer-events: none }
+.ring { position: absolute; inset: 0; opacity: 0; pointer-events: none }
+.pick:nth-child(odd) .ring { rotate: 140deg }
+.pick:hover .ring { opacity: .3 }
+.pick :checked ~ .ring { opacity: 1 }
+.turns { display: none; grid-area: turns }
+.turns button { position: relative; min-height: 44px; padding: 4px 10px 0 !important; color: var(--soft-ink) !important }
+.turns button[aria-pressed=true] { color: var(--ink) !important }
+.turns button[aria-pressed=true]::after,
+.icon[aria-pressed=true]:not(.speaker)::after { content: ""; position: absolute; left: 10px; right: 9px; bottom: 3px; height: 4px; border-bottom: 1.8px solid var(--ink); border-radius: 0 0 60% 40%; rotate: -1.5deg }
+
+/* corner */
+.corner { position: absolute; top: var(--edge); right: max(14px, env(safe-area-inset-right)); isolation: isolate; display: flex; padding: 2px 8px; pointer-events: auto }
+.icon { position: relative; width: 44px; height: 44px; display: grid; place-items: center }
+.icon svg { opacity: .72; transition: opacity .3s }
+.icon:hover svg, .icon[aria-pressed=true] svg { opacity: 1 }
+
+/* hint and ending: both sit in the snow below everyone's feet */
+.hint, .end { position: absolute; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); translate: -50%; isolation: isolate; width: max-content; max-width: calc(100vw - 24px); text-align: center; opacity: 0; visibility: hidden; transition: opacity .32s, visibility 0s .32s }
+.hint { padding: 7px 22px 3px; font-size: 19px }
+#ui[data-phase=walk] .hint.shown { opacity: 1; visibility: visible; transition: opacity .5s }
+.end { display: flex; align-items: center; gap: 8px 22px; padding: 10px 14px 10px 26px; font-size: 19px }
+.end p { padding-top: 4px; text-wrap: balance }
+#ui[data-phase=end] .end { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 2.4s .8s, visibility 0s .8s }
+
+@media (max-width: 960px) {
+  .opening .sheet { grid: "title go" auto "people people" auto / 1fr auto; row-gap: 8px; padding: 18px 26px 18px 30px }
+  .go { align-self: center; justify-self: end; margin-right: 6px }
+  .people { gap: 26px }
+}
+
+/* One person at a time on phones, upright or on their side. */
+@media (max-width: 640px), (max-height: 480px) {
+  .turns { display: flex; gap: 6px; margin-left: -8px }
+  .person h2, .sheet[data-who="0"] [data-who="1"], .sheet[data-who="1"] [data-who="0"] { display: none }
+  .opening .sheet { grid: "title title" auto "turns turns" auto "people people" auto "go go" auto / auto; row-gap: 0; padding: 12px 18px 16px 22px }
+  .title { display: flex; align-items: baseline; gap: 12px }
+  .title h1 { font-size: 42px }
+  .title p { font-size: 17px }
+  .go { justify-self: start; margin-top: 8px }
+  .opening { top: calc(var(--edge) + 54px) }
+  .end { flex-direction: column; padding: 12px 24px 12px }
+}
+@media (max-height: 480px) {
+  .opening { inset: 8px 72px auto max(12px, env(safe-area-inset-left)) }
+  .opening .sheet { grid: "title turns" auto "title people" auto "go people" auto / auto auto; column-gap: 26px; padding: 8px 18px 10px 24px }
+  .title { display: block; padding-top: 8px }
+  .go { margin: 0 }
+  .corner { top: 8px; flex-direction: column; padding: 6px 1px }
+  .hint, .end { bottom: 8px }
+  .hint { padding-block: 5px 1px; font-size: 17px }
+  .end { flex-direction: row; padding: 4px 10px 4px 22px; font-size: 17px }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ui * { transition-duration: .01s !important; transition-delay: 0s !important }
+}
