@@ -2,7 +2,7 @@
 
 *Sheen* is Kashmiri for snow. A quiet walk for two through an old Kashmiri lane, in a snowy winter.
 
-[RUN it Live](https://sheeeeene.vercel.app/)
+[Try it here](https://sheeeeene.vercel.app/)
 
 ## Controls
 
